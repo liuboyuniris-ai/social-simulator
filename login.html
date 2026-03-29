@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Simulator - Login</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #090a0f;
+    --surface: #12131a;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-lit: rgba(255, 255, 255, 0.2);
+    --text: #e8eaf0;
+    --muted: #8b92a5;
+    --accent: #4f8eff;
+    --accent-hover: #3b71d6;
+    --glass: rgba(18, 19, 26, 0.6);
+  }
+
+  body {
+    margin: 0; padding: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── BACKGROUND ORBS ── */
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.4; pointer-events: none; z-index: 0;
+  }
+  .orb-1 { width: 500px; height: 500px; background: rgba(79,142,255,0.15); top: -200px; left: -100px; }
+  .orb-2 { width: 600px; height: 600px; background: rgba(61,214,140,0.1); bottom: -200px; right: -200px; }
+  .orb-3 { width: 400px; height: 400px; background: rgba(245,158,74,0.1); top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+  .login-container {
+    position: relative;
+    z-index: 10;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 40px 120px rgba(0,0,0,0.8), inset 0 0 0 1px rgba(255,255,255,0.05);
+    animation: fadeUp 0.6s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .login-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .login-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    margin: 0 0 8px 0;
+    letter-spacing: -0.02em;
+  }
+
+  .login-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .form-group {
+    margin-bottom: 24px;
+  }
+
+  .form-label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .form-input {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    transition: all 0.2s;
+    box-sizing: border-box;
+  }
+
+  .form-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: rgba(79,142,255,0.05);
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(79,142,255,0.3);
+  }
+
+  .error-msg {
+    color: rgba(255, 95, 109, 1);
+    font-size: 13px;
+    margin-top: 12px;
+    text-align: center;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="login-container">
+  <div class="login-header">
+    <h1 class="login-title">Social Simulator</h1>
+    <p class="login-sub">Configure your professional profile to enter the simulation matrix.</p>
+  </div>
+  
+  <div class="form-group">
+    <label class="form-label">Full Name</label>
+    <input type="text" id="userName" class="form-input" placeholder="e.g. Alex Chen" required>
+  </div>
+  
+  <div class="form-group">
+    <label class="form-label">Professional Role</label>
+    <input type="text" id="userRole" class="form-input" placeholder="e.g. Senior Product Manager" required>
+  </div>
+  
+  <button class="btn-primary" id="loginBtn">Enter Matrix →</button>
+  <div class="error-msg" id="errorMsg">Please fill out all fields.</div>
+</div>
+
+<script>
+  document.getElementById('loginBtn').addEventListener('click', async () => {
+    const name = document.getElementById('userName').value.trim();
+    const role = document.getElementById('userRole').value.trim();
+    const errorMsg = document.getElementById('errorMsg');
+    
+    if (!name || !role) {
+      errorMsg.style.display = 'block';
+      return;
+    }
+    
+    errorMsg.style.display = 'none';
+    const btn = document.getElementById('loginBtn');
+    btn.innerHTML = 'Establishing connection...';
+    btn.disabled = true;
+    
+    try {
+      const resp = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, role })
+      });
+      
+      const data = await resp.json();
+      if (data.status === 'success') {
+        window.location.href = '/';
+      } else {
+        throw new Error(data.message || 'Login failed');
+      }
+    } catch(err) {
+      errorMsg.innerText = err.message;
+      errorMsg.style.display = 'block';
+      btn.innerHTML = 'Enter Matrix →';
+      btn.disabled = false;
+    }
+  });
+
+  // Allow enter key submission
+  document.addEventListener('keypress', function (e) {
+    if (e.key === 'Enter') {
+      document.getElementById('loginBtn').click();
+    }
+  });
+</script>
+
+</body>
+</html>

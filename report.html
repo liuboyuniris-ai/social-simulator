@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulation Report</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #090a0f; --surface: #12131a; --border: rgba(255, 255, 255, 0.08); --border-lit: rgba(255, 255, 255, 0.2);
+    --text: #e8eaf0; --muted: #8b92a5; --accent: #4f8eff; --accent-green: #3dd68c; --accent-warm: #f59e4a;
+    --glass: rgba(18, 19, 26, 0.6);
+  }
+  body {
+    margin: 0; padding: 40px 20px;
+    background-color: var(--bg); color: var(--text);
+    font-family: 'Inter', sans-serif;
+    display: flex; justify-content: center;
+  }
+  .document {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%; max-width: 800px;
+    padding: 60px;
+    box-shadow: 0 40px 120px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.05);
+    animation: fadeUp .8s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .doc-header { border-bottom: 1px solid var(--border); padding-bottom: 30px; margin-bottom: 40px; display: flex; justify-content: space-between; align-items: flex-end;}
+  .doc-title { font-family: 'DM Serif Display', serif; font-size: 42px; margin: 0; letter-spacing: -0.02em; }
+  .doc-subtitle { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 12px;}
+  
+  .score-circ {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: conic-gradient(var(--accent) var(--score-pct, 0%), var(--border) 0);
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .score-circ::after {
+    content: ''; position: absolute; inset: 6px; border-radius: 50%; background: var(--surface);
+  }
+  .score-val { position: relative; z-index: 10; font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 600; color: var(--text); }
+  
+  .section { margin-bottom: 40px; }
+  .section-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .section-title.strengths { color: var(--accent-green); }
+  .section-title.improve { color: var(--accent-warm); }
+  .section-title.advice { color: var(--accent); }
+  
+  .list-item { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.85); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 9px; flex-shrink: 0; }
+  .dot-green { background: var(--accent-green); }
+  .dot-warm { background: var(--accent-warm); }
+  
+  .advice-box { background: rgba(79,142,255,.05); border: 1px solid rgba(79,142,255,.2); border-radius: 12px; padding: 20px; font-size: 15px; line-height: 1.6; color: var(--text); }
+  
+  .actions { text-align: center; margin-top: 60px; padding-top: 40px; border-top: 1px dashed var(--border-lit); display: flex; justify-content: center; gap: 16px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--glass); border: 1px solid var(--border-lit); color: var(--text); padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; transition: all .2s; }
+  .btn:hover { background: rgba(255,255,255,0.05); }
+  .btn-download { background: var(--accent); border-color: var(--accent); color: white; }
+  .btn-download:hover { background: var(--accent-hover); }
+
+  @media print {
+    body { background: #090a0f !important; -webkit-print-color-adjust: exact; padding: 0; }
+    .document { box-shadow: none; border: none; width: 100%; max-width: 100%; padding: 20px; }
+    .actions { display: none !important; }
+    .btn { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="document" id="doc-container">
+  <div style="text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 20px;" id="loading">Gathering session transcripts and generating evaluation report...</div>
+</div>
+
+<script>
+  async function loadReport() {
+    try {
+      const res = await fetch('/api/report_data');
+      const data = await res.json();
+      
+      const doc = document.getElementById('doc-container');
+      if (data.status === 'success' && data.report && Object.keys(data.report).length > 0) {
+        const r = data.report;
+        const scorePct = (r.score / 10) * 100;
+        
+        let strengthsHTML = '';
+        if (r.strengths) {
+            r.strengths.forEach(s => strengthsHTML += `<div class="list-item"><div class="dot dot-green"></div><span>${s}</span></div>`);
+        }
+        
+        let improveHTML = '';
+        if (r.improvements) {
+            r.improvements.forEach(i => improveHTML += `<div class="list-item"><div class="dot dot-warm"></div><span>${i}</span></div>`);
+        }
+
+        doc.innerHTML = `
+          <div class="doc-header">
+            <div>
+              <div class="doc-subtitle">Evaluation Completed</div>
+              <h1 class="doc-title">Session Report</h1>
+              <p style="margin-top:16px; color: var(--muted); font-size: 15px; max-width: 500px; line-height: 1.6;">${r.summary || 'Summary unavailable'}</p>
+            </div>
+            <div style="text-align:center;">
+              <div class="score-circ" style="--score-pct: ${scorePct}%">
+                <span class="score-val">${r.score || '-'}</span>
+              </div>
+              <div class="doc-subtitle" style="margin-top:8px; font-size:10px;">/10 SCORE</div>
+            </div>
+          </div>
+          
+          <div class="section">
+            <div class="section-title strengths">✦ Key Strengths</div>
+            ${strengthsHTML}
+          </div>
+          
+          <div class="section">
+            <div class="section-title improve">◆ Areas for Improvement</div>
+            ${improveHTML}
+          </div>
+          
+          <div class="section">
+            <div class="section-title advice">▸ Actionable Advice</div>
+            <div class="advice-box">${r.advice || 'Keep practicing!'}</div>
+          </div>
+          
+          <div class="actions">
+            <button class="btn btn-download" onclick="window.print()">📥 Download PDF</button>
+            <a href="/" class="btn">← Return to Dashboard</a>
+          </div>
+        `;
+      } else {
+        doc.innerHTML = `<div style="text-align:center;color:#ff5f6d;">Failed to load report or report is empty. <br><br> <a href="/" class="btn">Return to Dashboard</a></div>`;
+      }
+    } catch(err) {
+      document.getElementById('loading').innerText = "Network Error loading report.";
+    }
+  }
+  
+  loadReport();
+</script>
+</body>
+</html>

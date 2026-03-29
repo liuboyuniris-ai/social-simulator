@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coffee Chat Prep Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #090a0f; --surface: #12131a; --border: rgba(255, 255, 255, 0.08); --border-lit: rgba(255, 255, 255, 0.2);
+    --text: #e8eaf0; --muted: #8b92a5; --accent: #4f8eff; --accent-green: #3dd68c; --accent-warm: #f59e4a;
+    --glass: rgba(18, 19, 26, 0.6);
+  }
+  body {
+    margin: 0; padding: 40px 20px;
+    background-color: var(--bg); color: var(--text);
+    font-family: 'Inter', sans-serif;
+    display: flex; justify-content: center;
+  }
+  .document {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%; max-width: 800px;
+    padding: 60px;
+    box-shadow: 0 40px 120px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.05);
+    animation: fadeUp .8s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .doc-header { border-bottom: 1px solid var(--border); padding-bottom: 30px; margin-bottom: 40px; display: flex; justify-content: space-between; align-items: flex-end;}
+  .doc-title { font-family: 'DM Serif Display', serif; font-size: 42px; margin: 0; letter-spacing: -0.02em; }
+  .doc-subtitle { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 12px;}
+  
+  .section { margin-bottom: 40px; }
+  .section-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .section-title.common { color: var(--accent-green); }
+  .section-title.ice { color: var(--accent); }
+  .section-title.deep { color: var(--accent-warm); }
+  
+  .list-item { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; font-size: 15px; line-height: 1.6; color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.02); padding: 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.04);}
+  .dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 9px; flex-shrink: 0; }
+  .dot-green { background: var(--accent-green); }
+  .dot-blue { background: var(--accent); }
+  .dot-warm { background: var(--accent-warm); }
+  
+  .actions { text-align: center; margin-top: 60px; padding-top: 40px; border-top: 1px dashed var(--border-lit); display: flex; justify-content: center; gap: 16px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--glass); border: 1px solid var(--border-lit); color: var(--text); padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; transition: all .2s; }
+  .btn:hover { background: rgba(255,255,255,0.05); }
+  .btn-download { background: var(--accent); border-color: var(--accent); color: white; }
+  .btn-download:hover { background: var(--accent-hover); }
+
+  @media print {
+    body { background: #090a0f !important; -webkit-print-color-adjust: exact; padding: 0; }
+    .document { box-shadow: none; border: none; width: 100%; max-width: 100%; padding: 20px; }
+    .actions { display: none !important; }
+    .btn { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="document" id="doc-container">
+  <div style="text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 20px;" id="loading">Gathering intelligence...</div>
+</div>
+
+<script>
+  async function loadReport() {
+    try {
+      const res = await fetch('/api/coffee_report_data');
+      const data = await res.json();
+      
+      const doc = document.getElementById('doc-container');
+      if (data.status === 'success' && data.report && Object.keys(data.report).length > 0) {
+        const r = data.report;
+        
+        let commonHTML = '';
+        if (r.common_ground && Array.isArray(r.common_ground)) {
+            r.common_ground.forEach(s => commonHTML += `<div class="list-item"><div class="dot dot-green"></div><span>${s}</span></div>`);
+        }
+        
+        let iceHTML = '';
+        if (r.icebreakers && Array.isArray(r.icebreakers)) {
+            r.icebreakers.forEach(s => iceHTML += `<div class="list-item"><div class="dot dot-blue"></div><span>${s}</span></div>`);
+        }
+
+        let deepHTML = '';
+        if (r.deep_dive_topics && Array.isArray(r.deep_dive_topics)) {
+            r.deep_dive_topics.forEach(s => deepHTML += `<div class="list-item"><div class="dot dot-warm"></div><span>${s}</span></div>`);
+        }
+
+        doc.innerHTML = `
+          <div class="doc-header">
+            <div>
+              <div class="doc-subtitle">AI Analysis Complete</div>
+              <h1 class="doc-title">Coffee Chat Prep Sheet</h1>
+              <p style="margin-top:16px; color: var(--muted); font-size: 15px; max-width: 500px; line-height: 1.6;">Use these AI-generated talking points and icebreakers to confidently navigate your upcoming conversation.</p>
+            </div>
+            <div style="font-size: 40px;">☕</div>
+          </div>
+          
+          <div class="section">
+            <div class="section-title common">🤝 Common Ground</div>
+            ${commonHTML}
+          </div>
+          
+          <div class="section">
+            <div class="section-title ice">🧊 Icebreakers</div>
+            ${iceHTML}
+          </div>
+          
+          <div class="section">
+            <div class="section-title deep">📈 Deep-Dive Topics</div>
+            ${deepHTML}
+          </div>
+          
+          <div class="actions">
+            <button class="btn btn-download" onclick="window.print()">📥 Download Prep Sheet (PDF)</button>
+            <a href="/" class="btn">← Return to Dashboard</a>
+          </div>
+        `;
+      } else {
+        doc.innerHTML = `<div style="text-align:center;color:#ff5f6d;">Failed to load report. Make sure you logged in and provided the info.<br><br> <a href="/" class="btn">Return to Dashboard</a></div>`;
+      }
+    } catch(err) {
+      document.getElementById('loading').innerText = "Network Error loading report.";
+    }
+  }
+  
+  loadReport();
+</script>
+</body>
+</html>
