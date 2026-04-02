@@ -10,9 +10,9 @@ app = Flask(__name__)
 TEMPLATE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # === LLM API Configurations (OpenAI Compatible) ===
-LLM_API_KEY = "AIzaSyDhjpvczM7mLAtoXX7NUwyXvCv7dEy-Dp4"
-LLM_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
-LLM_MODEL = "gemini-2.5-flash"
+LLM_API_KEY = os.environ.get("LLM_API_KEY", "AIzaSyDhjpvczM7mLAtoXX7NUwyXvCv7dEy-Dp4")
+LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/")
+LLM_MODEL = os.environ.get("LLM_MODEL", "gemini-2.0-flash")
 
 # === SCENARIO DEFINITIONS ===
 SCENARIOS = {
